@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://superia-v27-phase3-lab-api.onrender.com; img-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
+<title>Aprovar instalacao</title>
+<link rel="stylesheet" href="./style.css" integrity="sha384-RgocPTm0QI0dekh6lA1MVP+Ir/iXCs+S6RQ0SK8rrCR4kRdVpwIxLFSh1sucPVF+">
+</head>
+<body>
+<h1>Aprovar instalacao</h1>
+<p class="note">Somente pedidos de instalacao assinados pelo executor. A passkey registrada assina o commit e o manifesto exatos; a resposta sai desta pagina somente cifrada para o executor. Aprovar nao instala sozinho.</p>
+<button id="install-login" type="button">Entrar com passkey</button>
+<button id="install-refresh" type="button">Atualizar</button>
+<pre id="status">-</pre>
+<div id="list"></div>
+<script type="module" src="./install_v27.js" integrity="sha384-sS4oAb4kbU4luD4eIBsEvFw+9w1L0FX62auTK9uZpgdqOsfzURtiTeAQo3xjxIy3"></script>
+</body>
+</html>

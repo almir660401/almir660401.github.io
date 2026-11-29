@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://superia-v27-phase3-lab-api.onrender.com; img-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
+<title>Aprovacoes pendentes</title>
+<link rel="stylesheet" href="./style.css" integrity="sha384-RgocPTm0QI0dekh6lA1MVP+Ir/iXCs+S6RQ0SK8rrCR4kRdVpwIxLFSh1sucPVF+">
+</head>
+<body>
+<h1>Aprovacoes pendentes</h1>
+<p class="note">Entre com a passkey registrada para ver os pedidos do executor. Cada aprovacao exige a passkey; a resposta sai desta pagina somente cifrada para o executor.</p>
+<button id="login" type="button">Entrar com passkey</button>
+<button id="refresh" type="button">Atualizar</button>
+<pre id="status">-</pre>
+<div id="list"></div>
+<script type="module" src="./relay_v27.js" integrity="sha384-5ZruXiHV7n27awbcyCqzYLK6AzdD3uoLQ11nYOLkdvSpcX4fgsvhwUqExIktftZp"></script>
+</body>
+</html>
