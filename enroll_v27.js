@@ -79,7 +79,10 @@ function wirePage(doc) {
           rp: { id: t.rp_id, name: "Aprovação WebAuthn" },
           user: { id: await userHandle(t.owner_id), name: "owner", displayName: "Proprietário" },
           pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-          authenticatorSelection: { residentKey: "required", userVerification: "required" },
+          // v1.4 (PR24 #7264703338): registration goes to the PHONE (QR / cross-device), never Windows Hello:
+          // cross-platform attachment + hint "hybrid". UV, resident key, RP, challenge and server checks unchanged.
+          authenticatorSelection: { residentKey: "required", userVerification: "required", authenticatorAttachment: "cross-platform" },
+          hints: ["hybrid"],
           attestation: "none",
           timeout: 180000,
         },
