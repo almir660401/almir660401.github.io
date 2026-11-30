@@ -11,10 +11,12 @@
 <body>
 <h1>Aprovar instalacao</h1>
 <p class="note">Somente pedidos de instalacao assinados pelo executor. A passkey registrada assina o commit e o manifesto exatos; a resposta sai desta pagina somente cifrada para o executor. Aprovar nao instala sozinho.</p>
-<button id="install-login" type="button">Entrar com passkey</button>
+<button id="install-login-qr" type="button">Entrar pelo celular (QR code)</button>
+<button id="install-login" type="button">Entrar com passkey neste aparelho</button>
+<p class="note">No notebook: use "Entrar pelo celular (QR code)", leia o QR com o celular e confirme a biometria nele. A mesma escolha vale para aprovar. No celular: abra esta pagina no Chrome (nao em navegador embutido de outro app).</p>
 <button id="install-refresh" type="button">Atualizar</button>
 <pre id="status">-</pre>
 <div id="list"></div>
-<script type="module" src="./install_v27.js" integrity="sha384-sS4oAb4kbU4luD4eIBsEvFw+9w1L0FX62auTK9uZpgdqOsfzURtiTeAQo3xjxIy3"></script>
+<script type="module" src="./install_v27.js" integrity="sha384-gR9n4tRFvhICw+SlxNxsYYdVs2e+j+1Dqw6TUFyXbChXNjW/twIy+c+4Z2yYClam"></script>
 </body>
 </html>
