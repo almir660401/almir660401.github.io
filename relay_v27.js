@@ -3,7 +3,7 @@
 // only by the owner's registered PROD passkey (biometrics) and leave this page ONLY encrypted for the executor.
 export const RELAY = "https://superia-v27-phase3-lab-api.onrender.com";
 export const EXECUTOR_PUBKEY_B64U = "BKTCAFIO9V_NLoQM3ZioH2i6oShtLmdjoQwXnSWgI_GuZPZr4evfSpin9CmwY3BV8j0LQijf_tSMqrBGb6v1VSM";
-export const REGISTERED_CREDENTIAL_ID_B64U = "dC9gCmKX5ER-2TGPKkBmM7uhLc-_f2pv-JZJbiJ1680";
+export const REGISTERED_CREDENTIAL_ID_B64U = "FQiY7L9f26AgHgFb-qBeqrDAGCyYZMDlAUQ3tsAEMeg";
 export const DOMAIN = "SUPERIA_V27_PRODUCTION_CODEPATCH_APPROVAL_V1\u0000";
 export const STATEMENT_SCHEMA = "superia.v27.production.codepatch-approval-statement.v1";
 export const ASSERTION_SCHEMA = "superia.v27.production.webauthn-assertion.v1";

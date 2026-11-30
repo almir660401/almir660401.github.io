@@ -5,7 +5,7 @@
 // executor still verifies the assertion and needs an available, authorized installation channel.
 export const RELAY = "https://superia-v27-phase3-lab-api.onrender.com";
 export const EXECUTOR_PUBKEY_B64U = "BKTCAFIO9V_NLoQM3ZioH2i6oShtLmdjoQwXnSWgI_GuZPZr4evfSpin9CmwY3BV8j0LQijf_tSMqrBGb6v1VSM";
-export const REGISTERED_CREDENTIAL_ID_B64U = "dC9gCmKX5ER-2TGPKkBmM7uhLc-_f2pv-JZJbiJ1680";
+export const REGISTERED_CREDENTIAL_ID_B64U = "FQiY7L9f26AgHgFb-qBeqrDAGCyYZMDlAUQ3tsAEMeg";
 export const INSTALL_DOMAIN = "SUPERIA_V27_PINNED_INSTALL_APPROVAL_V1\u0000";
 export const STATEMENT_SCHEMA = "superia.v27.pinned-install-approval-statement.v1";
 export const CAPABILITY = "v27_pinned_commit_install";
