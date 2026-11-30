@@ -1,4 +1,4 @@
-// Install approval page (v1.4 candidate = v1.3 + explicit phone-QR mode, PR24 #7172114595 / #7264487211). STAGING: not published. Network ONLY to the pinned relay
+// Install approval page (v1.5 candidate = v1.4 + offer-sync, PR24 #7292998216: auto-refresh, countdown, approve only with a useful window). STAGING: not published. Network ONLY to the pinned relay
 // (CSP connect-src); no storage. Shows ONLY executor-signed offers whose statement is an install-approval statement
 // (own domain, never a code-patch approval); the owner's registered PROD passkey signs the exact statement and the
 // answer leaves this page ONLY encrypted for the executor. Approving here does not install anything by itself: the
@@ -15,6 +15,11 @@ export const ASSERTION_SCHEMA = "superia.v27.production.webauthn-assertion.v1";
 export const OFFER_SCHEMA = "superia.v27.approval-relay-offer.v1";
 export const INFO_PREFIX = "SUPERIA_V27_RELAY_ANSWER_V1";
 export const MAX_TTL = 3600;
+// offer-sync (PR24 #7292998216): never ask for biometrics without a live offer with a useful window
+export const MIN_APPROVE_S = 45;
+export const REFRESH_MS = 5000;
+export function remainingSeconds(st, offer, now) { return Math.min(st.expires_at, offer.expires_at) - now; }
+export function approvable(st, offer, now, min = MIN_APPROVE_S) { return remainingSeconds(st, offer, now) >= min; }
 const STATEMENT_KEYS = [
   "branch", "capability", "commit", "credential_id_sha256", "expires_at", "git_repository", "installer_blob",
   "installer_sha256", "issued_at", "manifest_sha256", "nonce", "origin", "owner_id", "request_id", "rp_id", "schema",
@@ -108,7 +113,8 @@ export function summary(st, offer) {
   return ["INSTALACAO do commit exato (somente fast-forward na branch fixada)",
     "commit: " + st.commit, "manifesto (SHA-256): " + st.manifest_sha256,
     "instalador blob: " + st.installer_blob, "instalador SHA-256: " + st.installer_sha256,
-    "pedido: " + st.request_id, "expira: " + new Date(Math.min(st.expires_at, offer.expires_at) * 1000).toLocaleTimeString(),
+    "pedido: " + st.request_id, "expira: " + new Date(Math.min(st.expires_at, offer.expires_at) * 1000).toLocaleTimeString()
+      + " (restam " + Math.max(0, remainingSeconds(st, offer, Math.floor(Date.now() / 1000))) + " s)",
     "Confira commit e manifesto com o pacote de decisao publicado antes de aprovar.",
     "Aprovar NAO instala sozinho: depende do canal de instalacao autorizado."].join("\n");
 }
@@ -150,7 +156,9 @@ async function call(method, path, body) {
 function wire(doc) {
   const $ = (id) => doc.getElementById(id);
   const say = (t) => { $("status").textContent = t; };
+  let busy = false, timer = null;                                   // no re-render while a gesture is in progress
   async function show() {
+    if (busy) return;
     const now = Math.floor(Date.now() / 1000);
     const { offers } = await call("GET", "/v27/relay/pending");
     $("list").replaceChildren();
@@ -163,17 +171,20 @@ function wire(doc) {
       const pre = doc.createElement("pre");
       pre.textContent = summary(st, offer);
       const yes = doc.createElement("button"); yes.type = "button"; yes.textContent = "Aprovar instalacao com passkey";
+      if (!approvable(st, offer, now)) { yes.disabled = true; yes.textContent = "Janela insuficiente: aguarde nova oferta"; }
       const no = doc.createElement("button"); no.type = "button"; no.textContent = "Recusar";
       const send = async (plain) => {
         await call("POST", "/v27/relay/answer/" + offer.offer_id, await encryptInstallAnswer(offer, st, plain));
         yes.disabled = no.disabled = true;
       };
       yes.addEventListener("click", async () => {
+        busy = true;
         try {
+          if (!approvable(st, offer, Math.floor(Date.now() / 1000))) throw new Error("JANELA_INSUFICIENTE");
           const c = await passkey(unb64u(await installChallengeB64u(st)));
           await send({ decision: "APPROVE", assertion: assertionJson(c) });
           say("Aprovado: enviado cifrado ao executor (a instalacao ainda depende do canal autorizado).");
-        } catch (e) { say("BLOQUEADO: " + e.message); }
+        } catch (e) { say("BLOQUEADO: " + e.message); } finally { busy = false; }
       });
       no.addEventListener("click", async () => {
         try { await send({ decision: "REJECT" }); say("Recusado: enviado ao executor."); } catch (e) { say("BLOQUEADO: " + e.message); }
@@ -181,7 +192,8 @@ function wire(doc) {
       box.append(pre, yes, no);
       $("list").append(box);
     }
-    say(shown ? "Revise commit e manifesto e decida." : "Nenhuma instalacao pendente.");
+    say(shown ? "Revise commit, manifesto e tempo restante e decida."
+              : "Aguardando oferta verificada (atualiza a cada 5 s). Nao use a biometria antes de o cartao aparecer.");
   }
   const login = (via) => async () => {
     mode = via;                                      // the approval below uses the same mode as the login
@@ -191,6 +203,10 @@ function wire(doc) {
       const c = await passkey(unb64u(g.challenge_b64u));
       session = (await call("POST", "/v27/relay/login", { login_id: g.login_id, assertion: assertionJson(c) })).session;
       await show();
+      const until = Date.now() + 600000;                              // relay session lifetime
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => { if (Date.now() > until) { clearInterval(timer); say("Sessao expirada: entre de novo."); return; }
+                                  show().catch((e) => say("BLOQUEADO: " + e.message)); }, REFRESH_MS);
     } catch (e) { say("BLOQUEADO: " + e.message); }
   };
   $("install-login").addEventListener("click", login("this_device"));
