@@ -1,4 +1,4 @@
-// Install approval page (v1.3 candidate, PR24 #7172114595). STAGING: not published. Network ONLY to the pinned relay
+// Install approval page (v1.4 candidate = v1.3 + explicit phone-QR mode, PR24 #7172114595 / #7264487211). STAGING: not published. Network ONLY to the pinned relay
 // (CSP connect-src); no storage. Shows ONLY executor-signed offers whose statement is an install-approval statement
 // (own domain, never a code-patch approval); the owner's registered PROD passkey signs the exact statement and the
 // answer leaves this page ONLY encrypted for the executor. Approving here does not install anything by itself: the
@@ -119,10 +119,22 @@ function assertionJson(c) {
            authenticator_data_b64u: b64u(r.authenticatorData), signature_b64u: b64u(r.signature) };
 }
 
+// v1.4 delta (PR24 #7264487211): explicit cross-device mode for the notebook -> phone QR flow (Samsung biometrics).
+// ONLY client hints change: hints ["hybrid"] (Chrome 129+ prioritises the QR/cross-device UI; other browsers may ignore
+// it) and transports ["hybrid"] on the SAME registered credential id. Challenge, rpId, userVerification "required",
+// allowCredentials (exactly the registered id) and every server-side verification are unchanged. No new credential.
+let mode = "this_device";
+export function passkeyOptions(challengeBytes, via, rpId, credentialIdB64u = REGISTERED_CREDENTIAL_ID_B64U) {
+  if (via !== "this_device" && via !== "phone_qr") throw new Error("PASSKEY_MODE_INVALID");
+  const cred = { type: "public-key", id: unb64u(credentialIdB64u) };
+  const o = { challenge: challengeBytes, rpId, userVerification: "required", allowCredentials: [cred],
+              timeout: via === "phone_qr" ? 180000 : 120000 };
+  if (via === "phone_qr") { cred.transports = ["hybrid"]; o.hints = ["hybrid"]; }
+  return o;
+}
+
 async function passkey(challengeBytes) {
-  return navigator.credentials.get({ publicKey: {
-    challenge: challengeBytes, rpId: location.hostname, userVerification: "required", timeout: 120000,
-    allowCredentials: [{ type: "public-key", id: unb64u(REGISTERED_CREDENTIAL_ID_B64U) }] } });
+  return navigator.credentials.get({ publicKey: passkeyOptions(challengeBytes, mode, location.hostname) });
 }
 
 async function call(method, path, body) {
@@ -171,14 +183,18 @@ function wire(doc) {
     }
     say(shown ? "Revise commit e manifesto e decida." : "Nenhuma instalacao pendente.");
   }
-  $("install-login").addEventListener("click", async () => {
+  const login = (via) => async () => {
+    mode = via;                                      // the approval below uses the same mode as the login
+    say(via === "phone_qr" ? "Escolha o celular / QR code na janela do navegador e confirme a biometria no celular." : "-");
     try {
       const g = await call("GET", "/v27/relay/login");
       const c = await passkey(unb64u(g.challenge_b64u));
       session = (await call("POST", "/v27/relay/login", { login_id: g.login_id, assertion: assertionJson(c) })).session;
       await show();
     } catch (e) { say("BLOQUEADO: " + e.message); }
-  });
+  };
+  $("install-login").addEventListener("click", login("this_device"));
+  $("install-login-qr").addEventListener("click", login("phone_qr"));
   $("install-refresh").addEventListener("click", () => show().catch((e) => say("BLOQUEADO: " + e.message)));
 }
 
